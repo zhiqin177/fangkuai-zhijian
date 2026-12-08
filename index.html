@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>方块之间 · 三视图互动空间 | 臻屿</title>
+  <meta name="description" content="画三面，长出来；转一圈，看明白。纯前端 3D 三视图空间思维互动玩具。" />
+  <style>
+    :root {
+      --bg: #090d0f;
+      --bg-card: rgba(14, 22, 25, 0.72);
+      --aqua: #9ce6df;
+      --bright: #e8faf8;
+      --soft: #78b5b0;
+      --border: rgba(156, 230, 223, 0.16);
+      --border-hover: rgba(156, 230, 223, 0.45);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      background: var(--bg);
+      color: var(--bright);
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Noto Sans SC", "Helvetica Neue", sans-serif;
+      line-height: 1.65;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+    .ambient {
+      position: fixed; inset: 0; pointer-events: none; z-index: 0;
+      background:
+        radial-gradient(circle at 50% 18%, rgba(54, 104, 102, 0.22), transparent 52%),
+        radial-gradient(circle at 82% 72%, rgba(156, 230, 223, 0.06), transparent 40%),
+        radial-gradient(circle at 18% 65%, rgba(120, 181, 176, 0.05), transparent 40%);
+    }
+    header {
+      position: sticky; top: 0; z-index: 20;
+      backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+      background: rgba(9, 13, 15, 0.72);
+      border-bottom: 1px solid rgba(156, 230, 223, 0.08);
+    }
+    .nav-inner {
+      max-width: 1120px; margin: 0 auto; padding: 14px 24px;
+      display: flex; align-items: center; justify-content: space-between; gap: 16px;
+    }
+    .brand {
+      display: inline-flex; align-items: center; gap: 10px;
+      color: var(--bright); text-decoration: none; font-weight: 600;
+      letter-spacing: 0.12em; font-size: 15px;
+    }
+    .brand svg { width: 22px; height: 22px; filter: drop-shadow(0 0 8px rgba(156, 230, 223, 0.5)); }
+    .nav-links { display: flex; align-items: center; gap: 26px; }
+    .nav-links a {
+      color: rgba(208, 236, 234, 0.72); text-decoration: none; font-size: 13px;
+      letter-spacing: 0.06em; transition: color 0.2s;
+    }
+    .nav-links a:hover { color: var(--bright); }
+    .btn-sm {
+      padding: 8px 18px; border-radius: 999px; font-size: 13px; font-weight: 500;
+      background: rgba(156, 230, 223, 0.16); color: var(--bright);
+      border: 1px solid rgba(156, 230, 223, 0.42); text-decoration: none;
+      transition: all 0.22s ease;
+    }
+    .btn-sm:hover {
+      background: rgba(156, 230, 223, 0.26);
+      box-shadow: 0 0 20px rgba(156, 230, 223, 0.28);
+      transform: translateY(-1px);
+    }
+    main { position: relative; z-index: 1; }
+    section { max-width: 1120px; margin: 0 auto; padding: 76px 24px; }
+    .hero { text-align: center; padding-top: 84px; padding-bottom: 56px; position: relative; }
+    .eyebrow {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 6px 14px; border-radius: 999px; font-size: 12px; letter-spacing: 0.14em;
+      color: var(--aqua); background: rgba(156, 230, 223, 0.08);
+      border: 1px solid rgba(156, 230, 223, 0.22); margin-bottom: 26px;
+    }
+    .eyebrow .dot {
+      width: 6px; height: 6px; border-radius: 50%; background: var(--aqua);
+      box-shadow: 0 0 10px var(--aqua);
+    }
+    .hero-title-wrap {
+      position: relative; display: inline-block; padding: 12px 32px; margin-bottom: 18px;
+    }
+    .hero-title-wrap::before, .hero-title-wrap::after {
+      content: ""; position: absolute; width: 14px; height: 14px;
+      border-color: rgba(156, 230, 223, 0.55); border-style: solid;
+    }
+    .hero-title-wrap::before { top: 0; left: 0; border-width: 1.5px 0 0 1.5px; }
+    .hero-title-wrap::after { bottom: 0; right: 0; border-width: 0 1.5px 1.5px 0; }
+    h1 {
+      font-size: clamp(38px, 6vw, 64px); font-weight: 600; letter-spacing: 0.22em;
+      padding-left: 0.22em; color: #f0fdfb;
+      text-shadow: 0 0 18px rgba(156, 230, 223, 0.45), 0 0 42px rgba(156, 230, 223, 0.18);
+    }
+    .slogan {
+      font-size: clamp(16px, 2.2vw, 20px); color: var(--aqua);
+      letter-spacing: 0.14em; margin-bottom: 18px; font-weight: 400;
+    }
+    .hero-desc {
+      max-width: 620px; margin: 0 auto 36px; font-size: 15px;
+      color: rgba(208, 236, 234, 0.72);
+    }
+    .cta-row {
+      display: flex; align-items: center; justify-content: center; gap: 14px; flex-wrap: wrap;
+      margin-bottom: 52px;
+    }
+    .btn-primary {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 13px 30px; border-radius: 999px; font-size: 15px; font-weight: 500;
+      letter-spacing: 0.08em; text-decoration: none;
+      background: linear-gradient(135deg, #3f847e, #2d5d5a);
+      color: #f0fdfb; border: 1px solid rgba(156, 230, 223, 0.55);
+      box-shadow: 0 8px 28px rgba(54, 104, 102, 0.4), 0 0 22px rgba(156, 230, 223, 0.2);
+      transition: all 0.24s ease;
+    }
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 12px 34px rgba(54, 104, 102, 0.55), 0 0 32px rgba(156, 230, 223, 0.35);
+    }
+    .btn-ghost {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 13px 26px; border-radius: 999px; font-size: 15px;
+      letter-spacing: 0.06em; text-decoration: none;
+      color: rgba(221, 247, 244, 0.86); background: rgba(15, 23, 26, 0.72);
+      border: 1px solid var(--border); transition: all 0.22s ease;
+    }
+    .btn-ghost:hover { border-color: var(--border-hover); color: var(--bright); }
+    .video-stage {
+      position: relative; max-width: 960px; margin: 0 auto;
+      padding: 10px; border-radius: 20px;
+      background: linear-gradient(180deg, rgba(156, 230, 223, 0.14), rgba(15, 23, 26, 0.6));
+      box-shadow: 0 28px 80px rgba(0, 0, 0, 0.65), 0 0 48px rgba(156, 230, 223, 0.12);
+    }
+    .video-stage video {
+      display: block; width: 100%; border-radius: 13px; background: #050809;
+      aspect-ratio: 16 / 9; object-fit: cover;
+    }
+    .sec-head { text-align: center; margin-bottom: 44px; }
+    .sec-tag {
+      font-size: 11px; letter-spacing: 0.22em; color: var(--soft);
+      text-transform: uppercase; margin-bottom: 10px;
+    }
+    .sec-head h2 {
+      font-size: clamp(24px, 3.2vw, 32px); font-weight: 500; letter-spacing: 0.08em;
+      color: var(--bright);
+    }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+    .card {
+      padding: 26px 24px; border-radius: 16px;
+      background: var(--bg-card); border: 1px solid var(--border);
+      backdrop-filter: blur(12px); transition: border-color 0.24s, transform 0.24s;
+    }
+    .card:hover { border-color: var(--border-hover); transform: translateY(-3px); }
+    .card-num {
+      font-size: 11px; letter-spacing: 0.16em; color: var(--aqua); opacity: 0.72;
+      margin-bottom: 10px;
+    }
+    .card h3 { font-size: 16px; font-weight: 500; margin-bottom: 10px; color: var(--bright); }
+    .card p { font-size: 13.5px; color: rgba(208, 236, 234, 0.7); line-height: 1.7; }
+    .math-band {
+      padding: 46px 36px; border-radius: 22px; text-align: center;
+      background: radial-gradient(circle at 50% 0%, rgba(54, 104, 102, 0.28), rgba(11, 18, 21, 0.9) 70%);
+      border: 1px solid rgba(156, 230, 223, 0.22);
+    }
+    .big-num {
+      font-size: clamp(26px, 4.6vw, 48px); font-weight: 600;
+      font-variant-numeric: tabular-nums; letter-spacing: 0.06em;
+      color: #f0fdfb; text-shadow: 0 0 22px rgba(156, 230, 223, 0.45);
+      margin: 12px 0 8px;
+    }
+    .big-cap { font-size: 14px; color: rgba(208, 236, 234, 0.76); margin-bottom: 32px; }
+    .stats-row {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px;
+      max-width: 780px; margin: 0 auto;
+    }
+    .stat-box {
+      padding: 18px 14px; border-radius: 12px;
+      background: rgba(9, 13, 15, 0.56); border: 1px solid rgba(156, 230, 223, 0.12);
+    }
+    .stat-box strong { display: block; font-size: 20px; color: var(--aqua); margin-bottom: 4px; }
+    .stat-box span { font-size: 12.5px; color: rgba(208, 236, 234, 0.68); }
+    footer {
+      border-top: 1px solid rgba(156, 230, 223, 0.1);
+      padding: 52px 24px 64px; text-align: center;
+    }
+    .foot-quote {
+      font-size: 15px; color: var(--bright); letter-spacing: 0.12em; margin-bottom: 10px;
+    }
+    .foot-sub {
+      font-size: 13px; color: rgba(156, 230, 223, 0.6); letter-spacing: 0.08em; margin-bottom: 22px;
+    }
+    .foot-links { display: flex; justify-content: center; gap: 20px; font-size: 13px; }
+    .foot-links a { color: rgba(208, 236, 234, 0.72); text-decoration: none; }
+    .foot-links a:hover { color: var(--aqua); }
+    @media (max-width: 840px) {
+      .grid-3, .stats-row { grid-template-columns: 1fr; }
+      .nav-links { display: none; }
+      section { padding: 52px 18px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="ambient"></div>
+  <header>
+    <div class="nav-inner">
+      <a class="brand" href="#">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#9ce6df" stroke-width="1.6" stroke-linejoin="round">
+          <polygon points="12 2 21 7 21 17 12 22 3 17 3 7 12 2" fill="rgba(54,104,102,0.45)"/>
+          <polyline points="3 7 12 12 21 7"/>
+          <line x1="12" y1="12" x2="12" y2="22"/>
+        </svg>
+        <span>方块之间</span>
+      </a>
+      <nav class="nav-links">
+        <a href="#demo">实机演示</a>
+        <a href="#features">核心体验</a>
+        <a href="#math">数学引擎</a>
+      </nav>
+      <a class="btn-sm" href="./play.html">在线试玩 →</a>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="eyebrow"><span class="dot"></span>AI 造物笔记 · 臻屿</div>
+      <div><div class="hero-title-wrap"><h1>方块之间</h1></div></div>
+      <p class="slogan">画三面，长出来；转一圈，看明白。</p>
+      <p class="hero-desc">
+        把纸面上静止抽象的 2D 三视图几何题，变成手里能点、能转、顺着三层光环逐层生长的 3D 空间积木。纯前端零依赖，打开浏览器就能直接动手试错。
+      </p>
+      <div class="cta-row">
+        <a class="btn-primary" href="./play.html">立即在线试玩 →</a>
+        <a class="btn-ghost" href="#demo">观看实机宣传片</a>
+      </div>
+      <div class="video-stage" id="demo">
+        <video controls autoplay muted loop playsinline preload="metadata">
+          <source src="./media/方块之间-横版宣传片-1080p60.mp4" type="video/mp4" />
+          你的浏览器暂不支持视频播放，可直接点击上方进入在线试玩。
+        </video>
+      </div>
+    </section>
+
+    <section id="features">
+      <div class="sec-head">
+        <div class="sec-tag">Interactive Spatial Toy</div>
+        <h2>让空间想象，亲眼可见</h2>
+      </div>
+      <div class="grid-3">
+        <div class="card">
+          <div class="card-num">01 / DUAL MODE</div>
+          <h3>双分屏双向互动</h3>
+          <p>左屏「三视图 → 构筑」点格还原立体模型，右屏「构筑 → 三视图」弹性叠块并滑入墙板实时投影，正向推演与逆向验证随时切换。</p>
+        </div>
+        <div class="card">
+          <div class="card-num">02 / ARCANE SCAN</div>
+          <h3>三层光阵逐层生长</h3>
+          <p>点击中央星尘粒子球触发构筑，三层镂空魔法阵从地面逐层扫起，青墨体素沿切面 3D 打印般成形，三张视图对应层同步点亮。</p>
+        </div>
+        <div class="card">
+          <div class="card-num">03 / BREATHING</div>
+          <h3>呼吸谷底无缝换解</h3>
+          <p>同样的三视图往往不止一种拼法。开启呼吸模式（快捷键 B），方块在彻底淡出的谷底悄无声息切到同块数的下一个合法解。</p>
+        </div>
+        <div class="card">
+          <div class="card-num">04 / CAUSAL HINTS</div>
+          <h3>先序联动与红阵炸散</h3>
+          <p>严格按输入顺序单向传导必填与禁填提示，绝不反向标红；若强行构造矛盾三视图，魔法阵会在冲突层染红震荡，化作绯红星尘炸散清空。</p>
+        </div>
+        <div class="card">
+          <div class="card-num">05 / TACTILE UX</div>
+          <h3>放大飞出与克制手感</h3>
+          <p>滚轮拉近观察模型时三视图自动向四周退开淡出；建成后长按模型 3 秒进度环炸散回编辑态，拖动旋转立即取消，彻底避免误触。</p>
+        </div>
+        <div class="card">
+          <div class="card-num">06 / SPATIAL AUDIO</div>
+          <h3>轻柔合成空间音效</h3>
+          <p>零外部音频包，纯 Web Audio 实时合成五声音阶玻璃轻响、逐层扫描泛音与星尘散落音；可在右上角设置小齿轮里一键静音。</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="math">
+      <div class="math-band">
+        <div class="sec-tag">Exact BigInt Solver</div>
+        <div class="big-num">14,139,133,809,982,501</div>
+        <p class="big-cap">5×5×5 满格落地精确解数，纯浏览器端十几毫秒直接算完</p>
+        <div class="stats-row">
+          <div class="stat-box"><strong>2³ — 5³</strong><span>四档空间网格自由切换</span></div>
+          <div class="stat-box"><strong>6 选 3</strong><span>标准六方向全部 20 种组合</span></div>
+          <div class="stat-box"><strong>离线单文件</strong><span>零后端零构建，双击浏览器即玩</span></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <p class="foot-quote">画三面，长出来；转一圈，看明白。</p>
+    <p class="foot-sub">这里是臻屿，会一直等你。</p>
+    <div class="foot-links">
+      <a href="./play.html">进入方块之间</a>
+      <a href="#demo">重看宣传片</a>
+    </div>
+  </footer>
+</body>
+</html>
