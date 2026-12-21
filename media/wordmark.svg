@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="560" height="180" viewBox="0 0 560 180" role="img" aria-labelledby="title">
+  <title id="title">方块之间</title>
+  <!-- Static version of the four glyphs and cube from the game's end title. -->
+  <style>
+    .type { stroke: #193d40 }
+    .dot { fill: #193d40 }
+    .line { stroke: #35847d }
+    @media (prefers-color-scheme: dark) {
+      .type { stroke: #effdfb }
+      .dot { fill: #effdfb }
+      .line { stroke: #9ce6df }
+    }
+  </style>
+  <g transform="translate(280 34)" stroke-linejoin="round">
+    <circle class="line" r="31" fill="none" opacity=".55" stroke-dasharray="3 3.5"/>
+    <g stroke="#90d7ca" stroke-width="1.5">
+      <path d="M0-20 17.32-10 0 0-17.32-10Z" fill="#79cbc0"/>
+      <path d="M-17.32-10 0 0V20L-17.32 10Z" fill="#3b7d78"/>
+      <path d="M0 0 17.32-10V10L0 20Z" fill="#24484a"/>
+    </g>
+    <path d="M0-20V0L-17.32 10M0 0 17.32 10" fill="none" stroke="#ddf7f4" stroke-dasharray="2 2" opacity=".55"/>
+    <circle r="2.2" fill="#f0fdfb"/>
+  </g>
+  <path class="line" fill="none" d="M3 88V73H18 M542 73h15v15 M3 161v15h15 M557 161v15h-15" stroke-width="2" opacity=".6"/>
+  <g fill="none" class="type" stroke-width="6.6">
+    <g transform="translate(35 73)">
+      <path class="dot" stroke="none" d="M50 5.8l2.45 4.75 4.75 2.45-4.75 2.45L50 20.2l-2.45-4.75L42.8 13l4.75-2.45Z"/>
+      <path d="M10 26.5H90 M49.5 45H79L75 85.5H55.5 M45.5 26.5V40.5L14 87.5"/>
+    </g>
+    <g transform="translate(165 73)">
+      <path d="M8.5 37.5H34 M21.5 13V72 M8 80 35 67.5 M45 25.5H82V53 M38.5 53H91.5 M59 11V51.5L36.5 88 M66.5 60 90.5 87.5"/>
+      <rect x="65" y="31.5" width="11" height="15.5" fill="#3b7d78" stroke="#9ce6df" stroke-width="1.1"/>
+    </g>
+    <g transform="translate(295 73)">
+      <rect x="45.5" y="9.5" width="9" height="9" fill="#86d3c8" stroke-width="1.8" transform="rotate(45 50 14)"/>
+      <path d="M18 29H81L31 70.5 M12 72.5 30.5 85.5H89.5"/>
+    </g>
+    <g transform="translate(425 73)">
+      <rect class="dot" x="12.2" y="11.8" width="9.2" height="9.2" stroke="none"/>
+      <path d="M16.5 27.5V88.5 M33 15.2H84.5V85.5H70.5"/>
+      <rect x="36" y="35.5" width="28" height="39" stroke-width="4.2"/>
+      <path d="M39 38.5H61V53H39Z" fill="#6ec2b9" stroke="none"/>
+      <path d="M39 56H61V71.5H39Z" fill="#3b7d78" stroke="none"/>
+    </g>
+  </g>
+</svg>
